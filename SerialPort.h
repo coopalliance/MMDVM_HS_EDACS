@@ -52,6 +52,7 @@ public:
   void writeNXDNData(const uint8_t* data, uint8_t length);
   void writeNXDNLost();
 
+  void writeEDACSData(const uint8_t* data, uint8_t length);
   void writeM17LinkSetup(const uint8_t* data, uint8_t length);
   void writeM17Stream(const uint8_t* data, uint8_t length);
   void writeM17Packet(const uint8_t* data, uint8_t length);

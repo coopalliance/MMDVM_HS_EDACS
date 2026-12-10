@@ -44,6 +44,7 @@ bool m_ysfEnable    = true;
 bool m_p25Enable    = true;
 bool m_nxdnEnable   = true;
 bool m_m17Enable    = true;
+bool m_edacsEnable  = false;
 bool m_pocsagEnable = true;
 
 bool m_duplex = false;
@@ -73,6 +74,8 @@ CP25TX     p25TX;
 
 CM17RX     m17RX;
 CM17TX     m17TX;
+CEDACSRX   edacsRX;
+CEDACSTX   edacsTX;
 
 CNXDNRX    nxdnRX;
 CNXDNTX    nxdnTX;
@@ -131,6 +134,9 @@ void loop()
 
   if (m_m17Enable && m_modemState == STATE_M17)
     m17TX.process();
+
+  if (m_edacsEnable && m_modemState == STATE_EDACS)
+    edacsTX.process();
 
   if (m_pocsagEnable && (m_modemState == STATE_POCSAG || pocsagTX.busy()))
     pocsagTX.process();

@@ -51,6 +51,7 @@ uint16_t           m_p25Dev;
 uint16_t           m_nxdnDev;
 uint16_t           m_m17Dev;
 uint16_t           m_pocsagDev;
+uint16_t           m_edacsDev;
 
 static void Send_AD7021_control_shift()
 {
@@ -269,6 +270,9 @@ void CIO::ifConf(MMDVM_STATE modemState, bool reset)
     case STATE_M17:
       AFC_OFFSET = AFC_OFFSET_M17;
       break;
+    case STATE_EDACS:
+      AFC_OFFSET = AFC_OFFSET_EDACS;
+      break;
     default:
       break;
   }
@@ -340,6 +344,27 @@ void CIO::ifConf(MMDVM_STATE modemState, bool reset)
       ADF7021_REG2 = (uint32_t) 0b10                       << 28;  // invert data (and RC alpha = 0.5)
       ADF7021_REG2 |= (uint32_t) (m_cwIdTXLevel / div2)    << 19;  // deviation
       ADF7021_REG2 |= (uint32_t) 0b111                     << 4;   // modulation (RC 4FSK)
+      break;
+
+    case STATE_EDACS:
+      // Binary 2FSK, 9600 baud, nominal +/-3 kHz
+
+      ADF7021_REG3 = ADF7021_REG3_EDACS;
+      ADF7021_REG10 = ADF7021_REG10_EDACS;
+
+      ADF7021_REG4  = (uint32_t) 0b0100                     << 0;   // register 4
+      ADF7021_REG4 |= (uint32_t) 0b000                      << 4;   // 2FSK linear demodulator
+      ADF7021_REG4 |= (uint32_t) 0b1                        << 7;
+      ADF7021_REG4 |= (uint32_t) 0b10                       << 8;
+      ADF7021_REG4 |= (uint32_t) ADF7021_DISC_BW_EDACS      << 10;  // Disc BW
+      ADF7021_REG4 |= (uint32_t) ADF7021_POST_BW_EDACS      << 20;  // Post dem BW
+      ADF7021_REG4 |= (uint32_t) 0b10                       << 30;  // IF filter (25 kHz)
+
+      ADF7021_REG13 = (uint32_t) 0b1101                     << 0;   // register 13
+
+      ADF7021_REG2  = (uint32_t) 0b10                       << 28;  // inverted data, clock normal
+      ADF7021_REG2 |= (uint32_t) (m_edacsDev / div2)        << 19;  // deviation
+      ADF7021_REG2 |= (uint32_t) 0b000                      << 4;   // modulation (2FSK)
       break;
 
     case STATE_POCSAG:
@@ -767,6 +792,25 @@ void CIO::ifConf2(MMDVM_STATE modemState)
       ADF7021_REG2 |= (uint32_t) 0b111                     << 4;   // modulation (RC 4FSK)
       break;
 
+    case STATE_EDACS:
+      ADF7021_REG3 = ADF7021_REG3_EDACS;
+      ADF7021_REG10 = ADF7021_REG10_EDACS;
+
+      ADF7021_REG4  = (uint32_t) 0b0100                     << 0;   // register 4
+      ADF7021_REG4 |= (uint32_t) 0b000                      << 4;   // 2FSK linear demodulator
+      ADF7021_REG4 |= (uint32_t) 0b1                        << 7;
+      ADF7021_REG4 |= (uint32_t) 0b10                       << 8;
+      ADF7021_REG4 |= (uint32_t) ADF7021_DISC_BW_EDACS      << 10;  // Disc BW
+      ADF7021_REG4 |= (uint32_t) ADF7021_POST_BW_EDACS      << 20;  // Post dem BW
+      ADF7021_REG4 |= (uint32_t) 0b10                       << 30;  // IF filter (25 kHz)
+
+      ADF7021_REG13 = (uint32_t) 0b1101                     << 0;   // register 13
+
+      ADF7021_REG2  = (uint32_t) 0b10                       << 28;  // inverted data, clock normal
+      ADF7021_REG2 |= (uint32_t) (m_edacsDev / div2)        << 19;  // deviation
+      ADF7021_REG2 |= (uint32_t) 0b000                      << 4;   // modulation (2FSK)
+      break;
+
     default:
       break;
   }
@@ -1017,6 +1061,7 @@ void CIO::setDeviations(uint8_t dstarTXLevel, uint8_t dmrTXLevel, uint8_t ysfTXL
   m_nxdnDev = uint16_t((ADF7021_DEV_NXDN * uint16_t(nxdnTXLevel)) / 128U);
   m_m17Dev = uint16_t((ADF7021_DEV_M17 * uint16_t(m17TXLevel)) / 128U);
   m_pocsagDev = uint16_t((ADF7021_DEV_POCSAG * uint16_t(pocsagTXLevel)) / 128U);
+  m_edacsDev = ADF7021_DEV_EDACS;
 }
 
 void CIO::updateCal()
@@ -1058,6 +1103,9 @@ void CIO::updateCal()
     ADF7021_REG2 |= (uint32_t) 0b111                << 4;   // modulation (RC 4FSK)
   } else if (m_modemState == STATE_POCSAG) {
     ADF7021_REG2 |= (uint32_t) (m_pocsagDev / div2) << 19;  // POCSAG deviation
+    ADF7021_REG2 |= (uint32_t) 0b000                << 4;   // modulation (2FSK)
+  } else if (m_modemState == STATE_EDACS) {
+    ADF7021_REG2 |= (uint32_t) (m_edacsDev / div2)  << 19;  // EDACS deviation
     ADF7021_REG2 |= (uint32_t) 0b000                << 4;   // modulation (2FSK)
   }
 

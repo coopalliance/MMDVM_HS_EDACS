@@ -43,6 +43,7 @@ enum MMDVM_STATE {
   STATE_NXDN      = 5,
   STATE_POCSAG    = 6,
   STATE_M17       = 7,
+  STATE_EDACS     = 8,
 
   // Dummy states start at 90
   STATE_DMRDMO1K  = 92,
@@ -80,6 +81,8 @@ const uint8_t  MARK_NONE  = 0x00U;
 #include "P25TX.h"
 #include "M17RX.h"
 #include "M17TX.h"
+#include "EDACSRX.h"
+#include "EDACSTX.h"
 #include "NXDNRX.h"
 #include "NXDNTX.h"
 #include "POCSAGTX.h"
@@ -107,6 +110,7 @@ extern bool m_ysfEnable;
 extern bool m_p25Enable;
 extern bool m_nxdnEnable;
 extern bool m_m17Enable;
+extern bool m_edacsEnable;
 extern bool m_pocsagEnable;
 
 extern bool m_duplex;
@@ -139,6 +143,9 @@ extern CP25TX p25TX;
 
 extern CM17RX m17RX;
 extern CM17TX m17TX;
+
+extern CEDACSRX edacsRX;
+extern CEDACSTX edacsTX;
 
 extern CNXDNRX nxdnRX;
 extern CNXDNTX nxdnTX;

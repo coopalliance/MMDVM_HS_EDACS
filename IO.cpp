@@ -228,6 +228,9 @@ void CIO::process()
       case STATE_M17:
         m17RX.databit(bit);
         break;
+      case STATE_EDACS:
+        edacsRX.databit(bit);
+        break;
       default:
         break;
     }
@@ -261,6 +264,11 @@ void CIO::start()
   }
   if(m_m17Enable) {
     m_Modes[m_TotalModes] = STATE_M17;
+    m_TotalModes++;
+  }
+
+  if(m_edacsEnable) {
+    m_Modes[m_TotalModes] = STATE_EDACS;
     m_TotalModes++;
   }
 

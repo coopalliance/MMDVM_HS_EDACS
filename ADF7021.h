@@ -285,6 +285,21 @@ www.analog.com/media/en/technical-documentation/data-sheets/ADF7021.pdf
 
 #endif
 
+// EDACS control channel: 2FSK, 9600 bit/s, nominal +/-3 kHz peak deviation.
+// The bit clock equals the DMR one (9600 TxRxCLK edges/s), so REG3 is shared.
+// Deviation, K (=100000/dev) and post-demod BW are bench-tunable starting points.
+#define ADF7021_REG3_EDACS       ADF7021_REG3_DMR
+#define ADF7021_REG10_EDACS      ADF7021_REG10_DSTAR
+#define ADF7021_POST_BW_EDACS    20U
+#define AFC_OFFSET_EDACS         0
+#if defined(ADF7021_14_7456)
+#define ADF7021_DEV_EDACS        107U
+#define ADF7021_DISC_BW_EDACS    406U // K=33
+#elif defined(ADF7021_12_2880)
+#define ADF7021_DEV_EDACS        64U
+#define ADF7021_DISC_BW_EDACS    507U // K=33
+#endif
+
 // Slicer threshold for 4FSK demodulator (REG 13)
 #if defined(ADF7021_N_VER)
 
